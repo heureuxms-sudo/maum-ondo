@@ -23,7 +23,13 @@ body:not(.chat-mode) .chat-section{display:none}
 body.chat-mode .hero,body.chat-mode .ribbon,body.chat-mode .intro,body.chat-mode .closing,body.chat-mode .footer{display:none}
 body.chat-mode .header .btn[data-start],body.chat-mode .nav nav{display:none}
 body.chat-mode .nav{min-height:66px}
-body.chat-mode .chat-section{border-top:0;padding-block:20px 26px;min-height:calc(100dvh - 68px);animation:screen-in .38s cubic-bezier(.22,1,.36,1) both}
+body.chat-mode{overflow:hidden;--head:68px}
+body.chat-mode .chat-section{border:0;padding-block:16px 22px;box-sizing:border-box;height:calc(100dvh - var(--head));min-height:0;animation:screen-in .38s cubic-bezier(.22,1,.36,1) both}
+body.chat-mode .chat-section>.container{height:100%}
+body.chat-mode .chat-layout{height:100%;min-height:0;grid-template-rows:minmax(0,1fr);padding:0 8px 8px 0;box-sizing:border-box}
+body.chat-mode .chat-sidebar{min-height:0;overflow:auto}
+body.chat-mode .chat-window{height:100%;min-height:0;overflow:hidden;overflow:clip}
+.chat-top,.guide-strip,.open-hint{flex:0 0 auto}
 body.chat-mode .chat-section .section-title{display:none}
 @keyframes screen-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .back-button{background:var(--paper);border:1.5px solid var(--ink);border-radius:7px;box-shadow:2px 2px 0 var(--ink);padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
@@ -31,8 +37,8 @@ body.chat-mode .chat-section .section-title{display:none}
 .guide-strip{margin:0;padding:10px 20px 10px 38px;border-bottom:1.5px dashed #b6baaa;background:#fff9ef;font-size:13px;line-height:1.7}
 .guide-strip li{margin:1px 0}
 .guide-strip b,.df-fallback b{background:linear-gradient(transparent 55%,var(--yellow) 55%)}
-.df-slot{position:relative;min-height:120px;background:#fffef8}
-.df-slot.embedded{height:clamp(280px,calc(100dvh - 400px),640px)}
+.df-slot{position:relative;min-height:120px;background:#fffef8;overflow:hidden;overflow:clip}
+.df-slot.embedded{flex:1 1 0;min-height:150px;height:auto}
 .df-slot.embedded .df-fallback{display:none}
 .df-fallback{padding:22px 24px;font-size:15px;line-height:1.85}
 .df-slot.embedded df-messenger{display:block;height:100%}
@@ -43,7 +49,7 @@ body.chat-mode .chat-section .section-title{display:none}
 @keyframes hint-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 
 /* answer buttons under the chat */
-.answer-bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:2px solid var(--ink);background:#fff9ef;min-height:20px}
+.answer-bar{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:2px solid var(--ink);background:#fff9ef;max-height:32%;overflow-y:auto}
 .answer-bar:empty{display:none}
 .answer-bar .cbtn{border:1.5px solid var(--ink);border-radius:8px;background:#fffef8;box-shadow:2px 2px 0 var(--ink);padding:8px 13px;font-size:14px;font-weight:700;line-height:1.45;text-align:left;max-width:100%;transition:transform .12s,box-shadow .12s}
 .answer-bar .cbtn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);background:var(--yellow)}
@@ -68,10 +74,12 @@ df-messenger{
   body.chat-mode .chat-sidebar .journey,body.chat-mode .chat-sidebar h3,body.chat-mode .side-note,body.chat-mode .help-caption{display:none}
   body.chat-mode .help-button{margin-top:0}
   body.chat-mode .chat-layout{gap:12px}
-  .df-slot.embedded{height:clamp(240px,calc(100dvh - 470px),600px)}
+  body.chat-mode{--head:79px}
+  body.chat-mode .chat-layout{grid-template-rows:auto minmax(0,1fr)}
   body.talking .guide-strip{display:none}
-  .answer-bar{max-height:150px;overflow-y:auto}
+  .answer-bar{max-height:38%}
 }
+@media(max-height:520px){body.chat-mode{overflow:auto}body.chat-mode .chat-section,body.chat-mode .chat-layout,body.chat-mode .chat-window{height:auto}.df-slot.embedded{flex:none;height:300px}}
 @media(max-width:540px){.guide-strip{font-size:12px;padding:8px 12px 8px 28px}.answer-bar{padding:10px 12px}.answer-bar .cbtn{font-size:13px;padding:7px 10px}}
 
 /* ================= start button with the delivery van =================
@@ -152,6 +160,16 @@ df-messenger{
   .dp-tick{ stroke-dashoffset:0; transition:none; }
   body.chat-mode .chat-section,.type-hint{ animation:none; }
 }
+
+/* ================= first screen proportions and scroll ================= */
+html{scroll-padding-top:0}
+.plain-link{white-space:nowrap}
+.intro{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+.intro-cta{display:flex;justify-content:center;margin-top:44px}
+@media(min-width:1051px){
+  body:not(.chat-mode) .hero{min-height:0;height:var(--hero-h,calc(100dvh - 158px));padding-block:0;box-sizing:border-box}
+  body:not(.chat-mode) .hero-copy,body:not(.chat-mode) .hero-visual{zoom:var(--hero-k,1)}
+}
 </style>
 </head>
 <body>
@@ -160,7 +178,7 @@ df-messenger{
 <main id="home">
 <section class="hero container" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow"><span aria-hidden="true">✳</span> 어떤 마음이든, 여기에 놓아도 괜찮아</span><h1 id="hero-title">마음이 복잡할 땐,<br><mark>하나씩 꺼내 봐요.</mark></h1><p>친구와 속상했던 일, 말하기 어려웠던 마음.<br>누가 잘못했는지 정하기보다,<br>내 마음을 살피는 것부터 시작해요.</p><div class="hero-actions"><div id="start-van"></div><a class="plain-link" href="#how">먼저 둘러보기</a></div><div class="hero-footnote">정답 없는 대화 <span>·</span> 나만의 속도로 <span>·</span> 말하고 싶은 만큼</div></div><div class="hero-visual" aria-label="마음을 천천히 살펴보는 마음 온도계 그림"><span class="floating-label">ALL FEELINGS ARE WELCOME</span><div class="thermo-card"><div class="card-top"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>오늘의 내 마음</span><span aria-hidden="true">+</span></div><div class="thermo-body"><div class="thermometer" aria-hidden="true"><div class="tube"><div class="mercury"></div><div class="ticks"></div></div><div class="bulb"><span class="eyes"></span><span class="smile"></span></div></div><div class="feelings"><span class="feeling coral">속상해도 괜찮아</span><span class="feeling lavender">잘 몰라도 괜찮아</span><span class="feeling mint">네 마음을 듣고 있어</span><div class="little-note">마음에는<br>정답이 없으니까. <span aria-hidden="true">✧</span></div></div></div><div class="card-bottom">온도는 점수가 아니에요. 마음을 살피는 비유예요.</div></div><span class="hero-star" aria-hidden="true">✳</span><span class="floating-note">천천히 말해도 괜찮아 ✓</span></div></section>
 <div class="ribbon" aria-hidden="true"><span>내 마음 알아차리기</span><b>✳</b><span>서로의 입장 생각하기</span><b>✳</b><span>작은 회복 시작하기</span></div>
-<section class="intro container" id="how" aria-labelledby="how-title"><div class="section-title"><div><span class="kicker">A LITTLE SPACE FOR YOUR HEART</span><h2 id="how-title">어떤 일로 찾아왔나요?</h2></div><p>어느 쪽이어도 괜찮아요.<br>대화에서 내 이야기를 선택할 수 있어요.</p></div><div class="path-grid"><article class="path-card mint"><span class="path-icon" aria-hidden="true">☏</span><span class="tag">친구와 있었던 일</span><h3>친구 때문에<br>마음이 복잡해요.</h3><p>있었던 일과 서로의 마음을<br>차근차근 돌아봐요.</p></article><article class="path-card lavender"><span class="path-icon" aria-hidden="true">☁</span><span class="tag">나만의 고민</span><h3>친구 일은 아니지만<br>속상한 게 있어요.</h3><p>내가 바라는 것과<br>지금 필요한 도움을 찾아요.</p></article><article class="path-card peach"><span class="path-icon" aria-hidden="true">?</span><span class="tag">내 입장 말하기</span><h3>싸우지 않았는데<br>여기 오게 됐어요.</h3><p>누가 잘못했는지 정하지 않아요.<br>내 입장을 그대로 말해요.</p></article></div></section>
+<section class="intro container" id="how" aria-labelledby="how-title"><div class="section-title"><div><span class="kicker">A LITTLE SPACE FOR YOUR HEART</span><h2 id="how-title">어떤 일로 찾아왔나요?</h2></div><p>어느 쪽이어도 괜찮아요.<br>대화에서 내 이야기를 선택할 수 있어요.</p></div><div class="path-grid"><article class="path-card mint"><span class="path-icon" aria-hidden="true">☏</span><span class="tag">친구와 있었던 일</span><h3>친구 때문에<br>마음이 복잡해요.</h3><p>있었던 일과 서로의 마음을<br>차근차근 돌아봐요.</p></article><article class="path-card lavender"><span class="path-icon" aria-hidden="true">☁</span><span class="tag">나만의 고민</span><h3>친구 일은 아니지만<br>속상한 게 있어요.</h3><p>내가 바라는 것과<br>지금 필요한 도움을 찾아요.</p></article><article class="path-card peach"><span class="path-icon" aria-hidden="true">?</span><span class="tag">내 입장 말하기</span><h3>싸우지 않았는데<br>여기 오게 됐어요.</h3><p>누가 잘못했는지 정하지 않아요.<br>내 입장을 그대로 말해요.</p></article></div><div class="intro-cta"><button class="btn yellow" data-start>이야기 시작 <span aria-hidden="true">✳</span></button></div></section>
 <section class="chat-section" id="chat" aria-labelledby="chat-title"><div class="container"><div class="section-title"><div><span class="kicker">TAKE YOUR TIME. I'M LISTENING.</span><h2 id="chat-title">천천히, 네 속도로 이야기해요.</h2></div><span class="mode-badge">Dialogflow 챗봇</span></div>
 <div class="chat-layout"><aside class="chat-sidebar"><h3>마음을 정리하는 순서</h3><ol class="journey" aria-label="대화 진행 단계"><li aria-current="step"><span>✦</span><div>이야기 시작<small>어떤 일로 왔나요?</small></div></li><li aria-current="step"><span>♡</span><div>내 마음 살피기<small>어떤 일이 있었나요?</small></div></li><li aria-current="step"><span>☏</span><div>서로의 입장<small>어떻게 느꼈을까요?</small></div></li><li aria-current="step"><span>✳</span><div>다음 한 걸음<small>무엇이 필요할까요?</small></div></li><li aria-current="step"><span>✓</span><div>오늘의 마음 기록<small>차분히 돌아봐요.</small></div></li></ol><div class="side-note"><span aria-hidden="true">✧</span><p>짧게 적어도,<br>내 말로 적어도 괜찮아요.</p></div><button class="help-button" id="help-button" type="button">지금 어른의 도움이 필요해요</button><p class="help-caption">도움받는 방법을 안내해요.<br>선생님을 자동으로 호출하지 않아요.</p></aside>
 <div class="chat-window"><div class="chat-top"><div class="chat-brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjU0IiBoZWlnaHQ9IjU0IiByeD0iMTgiIGZpbGw9IiNmZjk1ODUiIHN0cm9rZT0iIzI1MjgyMiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMyIDEzYTUgNSAwIDAgMC01IDV2MjFhMTAgMTAgMCAxIDAgMTAgMFYxOGE1IDUgMCAwIDAtNS01IiBmaWxsPSIjZmZmOWVmIiBzdHJva2U9IiMyNTI4MjIiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0zMiAzMHYxNiIgc3Ryb2tlPSIjZmY5NTg1IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iNDciIHI9IjUiIGZpbGw9IiNmZjk1ODUiLz48L3N2Zz4K" alt="" width="34" height="34"><span>마음 온도계<small>어떤 마음이든 괜찮아요.</small></span></div><button class="back-button" id="back-button" type="button">← 처음 화면</button></div>
@@ -354,13 +372,18 @@ function mountDepot(root, opt) {
   var CSS = {
     host: '.df-messenger-wrapper{position:static!important;inset:auto!important;width:100%!important;height:100%!important;z-index:auto!important}'
         + '#widgetIcon,button#widgetIcon{display:none!important}'
-        + 'df-messenger-chat{display:block;height:100%}',
+        + '.df-messenger-wrapper{overflow:hidden!important;background:transparent!important}'
+        + 'df-messenger-chat{display:block;height:100%;min-height:0;overflow:hidden}',
     chat: 'div.chat-wrapper{position:static!important;inset:auto!important;width:100%!important;height:100%!important;'
         + 'max-height:none!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;'
         + 'transform:none!important;transition:none!important;background:#fffef8!important;font-family:' + FONT + '!important}'
+        + 'div.chat-wrapper{overflow:hidden!important;display:flex!important;flex-direction:column!important}'
+        + 'df-message-list{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}'
+        + 'df-messenger-user-input{flex:0 0 auto!important}'
         + 'df-messenger-titlebar{display:none!important}',
     list: '*{font-family:' + FONT + '!important}'
-        + '#messageList{padding:16px 18px!important;background:#fffef8!important}'
+        + '.message-list-wrapper{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}'
+        + '#messageList{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;padding:16px 18px!important;background:#fffef8!important}'
         + '#messageList df-message{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-width:0!important}'
         + '#messageList .message{border:1.5px solid ' + INK + '!important;border-radius:10px!important;box-shadow:2px 2px 0 #dddccf!important;'
         + 'font-size:16px!important;line-height:1.8!important;padding:11px 15px!important;margin-top:12px!important;max-width:86%!important;color:' + INK + '!important}'
@@ -410,6 +433,10 @@ function mountDepot(root, opt) {
     setPlaceholder();
     return ok && !!(p.list && p.input);
   }
+  [document.querySelector('.chat-window'), slot, document.querySelector('.chat-layout'), document.getElementById('chat')].forEach(function (el) {
+    if (el) el.addEventListener('scroll', function () { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } });
+  });
+  window.addEventListener('scroll', function () { if (body.classList.contains('chat-mode') && window.scrollY) window.scrollTo(0, 0); });
   var tries = 0;
   var timer = setInterval(function () { if (embed() || ++tries > 100) clearInterval(timer); }, 300);
   window.addEventListener('dfMessengerLoaded', embed);
@@ -483,6 +510,7 @@ function mountDepot(root, opt) {
   function enterChat() {
     if (body.classList.contains('chat-mode')) { focusInput(); return; }
     body.classList.add('chat-mode');
+    document.documentElement.classList.add('chatting');
     window.scrollTo(0, 0);
     embed();
     whenReady(function () {
@@ -494,6 +522,7 @@ function mountDepot(root, opt) {
   }
   function exitChat() {
     body.classList.remove('chat-mode');
+    document.documentElement.classList.remove('chatting');
     window.scrollTo(0, 0);
     if (depot) depot.toIdle();
   }
@@ -506,6 +535,35 @@ function mountDepot(root, opt) {
     b.addEventListener('click', function (e) { e.preventDefault(); enterChat(); });
   });
   document.getElementById('back-button').addEventListener('click', exitChat);
+
+  function fitHero() {
+    var head = document.querySelector('.header'), rib = document.querySelector('.ribbon'), root = document.documentElement;
+    if (!head || !rib) return;
+    var h = window.innerHeight - head.offsetHeight - rib.offsetHeight;
+    root.style.setProperty('--hero-h', Math.max(380, h) + 'px');
+    root.style.setProperty('--hero-k', Math.max(0.66, Math.min(1.45, h / 592, window.innerWidth / 1228)).toFixed(3));
+  }
+  fitHero();
+  window.addEventListener('resize', fitHero);
+
+  /* One turn of the wheel on the first screen moves smoothly to the second screen, and back. */
+  var paging = false;
+  function pageTo(top) {
+    paging = true;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+    setTimeout(function () { paging = false; }, 750);
+  }
+  window.addEventListener('wheel', function (e) {
+    if (body.classList.contains('chat-mode') || window.innerWidth < 1051) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (paging) { e.preventDefault(); return; }
+    var intro = document.querySelector('.intro');
+    if (!intro) return;
+    var second = Math.round(intro.getBoundingClientRect().top + window.scrollY), y = window.scrollY;
+    if (e.deltaY > 4 && y < second - 4) { e.preventDefault(); pageTo(second); }
+    else if (e.deltaY < -4 && y > 4 && y <= second + 4) { e.preventDefault(); pageTo(0); }
+  }, { passive: false });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
 
   function bindDialog(buttonId, dialogId) {
     var b = document.getElementById(buttonId), d = document.getElementById(dialogId);
