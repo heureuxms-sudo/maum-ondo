@@ -52,6 +52,7 @@ body.chat-mode .chat-section .section-title{display:none}
 /* answer buttons under the chat */
 .answer-bar{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:2px solid var(--ink);background:#fff9ef;max-height:32%;overflow-y:auto}
 .answer-bar:empty{display:none}
+.answer-bar .nudge{flex:1 1 100%;background:#fff0d6;border:1.5px solid var(--ink);border-left:6px solid var(--coral,#ff9985);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;line-height:1.55}
 .answer-bar .cbtn{border:1.5px solid var(--ink);border-radius:8px;background:#fffef8;box-shadow:2px 2px 0 var(--ink);padding:8px 13px;font-size:14px;font-weight:700;line-height:1.45;text-align:left;max-width:100%;transition:transform .12s,box-shadow .12s}
 .answer-bar .cbtn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);background:var(--yellow)}
 .answer-bar .cbtn:active{transform:translate(2px,2px);box-shadow:none}
@@ -442,6 +443,7 @@ function mountDepot(root, opt) {
     var ok = !!wrap && getComputedStyle(wrap).position === 'static';
     slot.classList.toggle('embedded', ok);
     setPlaceholder();
+    armGuard();
     return ok && !!(p.list && p.input);
   }
   [document.querySelector('.chat-window'), slot, document.querySelector('.chat-layout'), document.getElementById('chat')].forEach(function (el) {
@@ -451,6 +453,57 @@ function mountDepot(root, opt) {
   var tries = 0;
   var timer = setInterval(function () { if (embed() || ++tries > 100) clearInterval(timer); }, 300);
   window.addEventListener('dfMessengerLoaded', embed);
+
+  /* ---- a gentle check before a typed answer is sent ----
+     The chatbot itself cannot tell "12" or "ㅇㅇ" from a real answer, so the page checks first. */
+  var lastBot = '', programmatic = false;
+  var SENTENCE_Q = ['어떤 말과 행동', '왜 그런 일', '어떤 피해', '어떤 점이 힘들', '친구의 마음은', '바라는 점', '다짐', '힘들었나요',
+                    '어떻게 도와주면', '어떤 일이 있었는지', '나아질 것 같나요', '내 입장에서', '지금 마음은 어떤가요', '알아주었으면',
+                    '더 하고 싶은 말을', '속상했을 만한'];
+  function hangulCount(t) { var m = t.match(/[가-힣]/g); return m ? m.length : 0; }
+  function checkAnswer(raw) {
+    var t = (raw || '').trim(), q = lastBot;
+    if (!t || !q) return '';
+    var onlyNumber = /^\d+\s*번?(이요|이에요|입니다)?$/.exec(t);
+    var marks = q.match(/[①②③④⑤]/g);
+    if (marks) {                                   // a numbered choice
+      if (onlyNumber) {
+        var n = parseInt(t, 10);
+        if (n < 1 || n > marks.length) return '보기에 있는 번호(1~' + marks.length + ')로 답하거나, 내 생각을 글로 써 주세요.';
+      }
+      return '';
+    }
+    if (q.indexOf('지금 마음이 어떤지') >= 0 || q.indexOf('화가 나요 / 속상해요') >= 0) {
+      return hangulCount(t) < 2 ? '지금 마음을 낱말로 써 주세요. 아래 단추를 눌러도 돼요.' : '';
+    }
+    for (var i = 0; i < SENTENCE_Q.length; i++) {
+      if (q.indexOf(SENTENCE_Q[i]) >= 0) {
+        return hangulCount(t) < 2 ? "숫자나 짧은 글자만으로는 선생님이 알기 어려워요. 한 문장으로 써 줄래요? 쓸 말이 없으면 '없어요'나 '모르겠어요'라고 써도 돼요." : '';
+      }
+    }
+    return '';
+  }
+  function showNudge(msg) {
+    var old = bar.querySelector('.nudge'); if (old) old.remove();
+    var n = document.createElement('div'); n.className = 'nudge'; n.setAttribute('role', 'alert'); n.textContent = msg;
+    bar.insertBefore(n, bar.firstChild);
+  }
+  function guard(e) {
+    if (programmatic) return;
+    var isKey = e.type.indexOf('key') === 0;
+    if (isKey && (e.key !== 'Enter' || e.isComposing)) return;
+    if (!isKey && !(e.target && e.target.closest && e.target.closest('#sendIconButton'))) return;
+    var box = inputBox(), msg = box ? checkAnswer(box.value) : '';
+    if (!msg) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.type === 'keydown' || e.type === 'click') showNudge(msg);
+  }
+  function armGuard() {
+    var p = parts();
+    if (!p.input || p.input.__maeumGuard) return;
+    p.input.__maeumGuard = true;
+    ['keydown', 'keypress', 'keyup', 'click'].forEach(function (t) { p.input.addEventListener(t, guard, true); });
+  }
 
   /* ---- sending a message for the child (start button, answer buttons) ---- */
   var lastEntered = 0;
@@ -462,10 +515,13 @@ function mountDepot(root, opt) {
     box.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     setTimeout(function () {
       var btn = p.input.querySelector('#sendIconButton');
+      programmatic = true;
+      try {
       if (btn) btn.click();
       else ['keydown', 'keypress', 'keyup'].forEach(function (type) {
         box.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, composed: true }));
       });
+      } finally { programmatic = false; }
       // The widget sometimes drops a message sent right after a reply: check, and try once more.
       setTimeout(function () { if (lastEntered === before && !attempt) sendText(text, 1); }, 700);
     }, 90);
@@ -561,6 +617,7 @@ function mountDepot(root, opt) {
     messenger.addEventListener('df-response-received', function (e) {
       var text = '';
       try { text = e.detail.response.queryResult.fulfillmentText || ''; } catch (x) {}
+      lastBot = text;
       renderAnswers(text);
       setPlaceholder();
       try { formatLatest(text, 0); } catch (x) {}
